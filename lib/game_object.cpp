@@ -1,0 +1,106 @@
+#include <game_object.h>
+#include <scene.h>
+
+#include <algorithm>
+
+
+#include <iostream>
+Component::Component()
+: m_owner{} {
+}
+
+void Component::owner(GameObject* owner) {
+    m_owner = owner;
+}
+
+GameObject* Component::owner() const {
+    return m_owner;
+}
+GameObject::GameObject(int uuid, std::string name, int parent) 
+: m_uuid{uuid}, name{name} {
+
+}
+
+GameObject::~GameObject() {
+   for (auto& component : m_components) {
+       delete component.second;
+   }     
+}   
+
+bool GameObject::start() {
+    for (auto& component : m_components) {
+        if (!component.second->start()) {
+            return false;
+        }
+    }
+    return true;
+}
+
+int GameObject::parent() {
+    return m_parent;
+}
+
+std::vector<int>& GameObject::children() {
+    return m_children;
+}
+
+void GameObject::parent(int p) {
+    std::cout << name << std::endl;
+    GameObject* parent {Scene::get_active()->get_obj(p)};
+    if (!parent || parent == this) {
+        return;
+    }
+
+    GameObject* current_parent {Scene::get_active()->get_obj(m_parent)};
+    std::vector<int>& siblings {current_parent->children()};
+
+    auto it {std::find(siblings.begin(), siblings.end(), m_uuid)};
+
+    if (it != siblings.end()) {
+        siblings.erase(it);
+    }
+
+    parent->children().push_back(m_uuid);
+    m_parent = p;
+}
+
+void GameObject::physics_update(WindowState& state) {
+    for (auto& component : m_components) {
+        component.second->physics_update(state);
+    }
+}
+
+void GameObject::update(WindowState& state) {
+    for (auto& component : m_components) {
+
+        component.second->update(state);
+    }
+}
+
+#include <transform.h>
+#include <model.h>
+#include <camera.h>
+#include <iostream>
+void GameObject::draw(glm::mat4 view, glm::mat4 proj, glm::mat4 current_space) { 
+
+    Model* model {get_component<Model>()};
+
+    if (model) {
+        model->draw(view, proj, current_space);
+    }
+
+    Transform* trans {get_component<Transform>()};
+    if (m_children.size() == 0 || !trans) {
+        return;
+    }
+
+    glm::mat4 new_space {current_space * trans->matrix()};
+    for (int i : m_children) {
+        GameObject* c {Scene::get_active()->get_obj(i)};
+        if (!c) {
+            continue;
+        }
+
+        c->draw(view, proj, new_space);
+    }
+}

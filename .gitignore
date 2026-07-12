@@ -1,0 +1,4 @@
+build/
+bin/
+lib/*.a
+compile_flags.txt

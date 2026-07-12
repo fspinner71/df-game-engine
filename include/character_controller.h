@@ -15,10 +15,18 @@ public:
     virtual bool start() override;
 
     virtual void update(WindowState& state) override;
+
+    float speed {};
+    float jump_vel {};
+    float rot_speed {};
+
+    std::span<const Field> get_fields() const override {return fields;}
+    static inline std::array<Field, 3> fields {
+        Field{"Speed", FieldType::Float, Field::offset_of(&CharacterController::speed)},
+        Field{"Jump Velocity", FieldType::Float, Field::offset_of(&CharacterController::jump_vel)},
+        Field{"Rotation Speed", FieldType::Float, Field::offset_of(&CharacterController::rot_speed)}
+    };
 private:
-    float m_speed {};
-    float m_jump_vel {};
-    float m_rot_speed {};
 
     Transform* m_trans {};
     PhysicsBody* m_phys {};

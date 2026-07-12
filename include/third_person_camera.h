@@ -8,20 +8,24 @@
 
 class ThirdPersonCameraController : public Component {
 public:
-    ThirdPersonCameraController(GameObject* target, glm::vec3 offset =  glm::vec3{0.f, 0.f, 0.f}, float sensitivity = 500, float distance = 1);
+    ThirdPersonCameraController(int target, float sensitivity = 500, float distance = 1);
 
     virtual bool start() override;
     virtual void update(WindowState& state) override;
+
+    float sensitivity {};
+    float distance {};
+    int target {};
+
+    std::span<const Field> get_fields() const override {return fields;}
+    static inline std::array<Field, 3> fields {
+        Field{"Sensitivity", FieldType::Float, Field::offset_of(&ThirdPersonCameraController::sensitivity)},
+        Field{"Distance", FieldType::Float, Field::offset_of(&ThirdPersonCameraController::distance)},
+        Field{"Target", FieldType::GameObjectID, Field::offset_of(&ThirdPersonCameraController::target)}
+    };
 private:
-    GameObject* m_target {};
-    glm::vec3 m_offset {};
-
-    float m_sensitivity {};
-
     float m_pitch {};
     float m_yaw {};
-
-    float m_distance {};
 
     Transform* m_trans {};
 };

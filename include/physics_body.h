@@ -15,6 +15,10 @@ public:
     virtual bool start() override;
     virtual void physics_update(WindowState& state) override;
     //virtual void update(WindowState& state) override;
+
+
+    std::span<const Field> get_fields() const override {return fields;}
+    static inline std::array<Field, 0> fields {};
 private:
     Transform* m_trans {};
 };

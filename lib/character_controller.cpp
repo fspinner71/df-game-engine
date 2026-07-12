@@ -4,7 +4,7 @@
 #include <scene.h>
 
 CharacterController::CharacterController(float speed, float jump_vel, float rot_speed) 
-: m_speed {speed}, m_jump_vel{jump_vel}, m_rot_speed{rot_speed} {
+: speed {speed}, jump_vel{jump_vel}, rot_speed{rot_speed} {
 
 }
 
@@ -58,7 +58,7 @@ void CharacterController::update(WindowState& state) {
     }
 
     if (glm::length(desired_vel) > 0.1) {
-        desired_vel = glm::normalize(desired_vel) * m_speed;
+        desired_vel = glm::normalize(desired_vel) * speed;
     }
 
 
@@ -66,11 +66,11 @@ void CharacterController::update(WindowState& state) {
     m_phys->velocity.z = desired_vel.z;
 
     if (state.keystates[GLFW_KEY_SPACE] == GLFW_PRESS && m_trans->pos.y <= 0.001f) {
-        m_phys->velocity.y += m_jump_vel;
+        m_phys->velocity.y += jump_vel;
     }
     
     if (glm::length(m_phys->velocity * glm::vec3{1.f, 0.f, 1.f}) > 0.1) {
         glm::quat target_rot {glm::quat(glm::vec3{0.f, -atan2(m_phys->velocity.z, m_phys->velocity.x) - glm::half_pi<float>(), 0.f})};
-        m_trans->rot = glm::slerp(m_trans->rot, target_rot, m_rot_speed * (float)state.delta); 
+        m_trans->rot = glm::slerp(m_trans->rot, target_rot, rot_speed * (float)state.delta); 
     }
 }

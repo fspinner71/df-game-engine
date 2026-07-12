@@ -14,6 +14,12 @@ public:
 
     float height {};
     float radius {};
+
+    std::span<const Field> get_fields() const override {return fields;}
+    static inline std::array<Field, 2> fields {
+        Field{"Height", FieldType::Float, Field::offset_of(&CapsuleCollider::height)},
+        Field{"Radius", FieldType::Float, Field::offset_of(&CapsuleCollider::radius)}
+    };
 };
 
 #endif

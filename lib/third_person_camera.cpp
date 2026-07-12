@@ -1,8 +1,9 @@
 #include <third_person_camera.h>
+#include <scene.h>
 #include <iostream>
 
-ThirdPersonCameraController::ThirdPersonCameraController(GameObject* target, glm::vec3 offset, float sensitivity, float distance) 
-: m_target{target}, m_offset{offset}, m_sensitivity{sensitivity}, m_distance{distance} {
+ThirdPersonCameraController::ThirdPersonCameraController(int target, float sensitivity, float distance) 
+: target{target}, sensitivity{sensitivity}, distance{distance} {
 
 }
 
@@ -21,18 +22,20 @@ bool ThirdPersonCameraController::start() {
 void ThirdPersonCameraController::update(WindowState& state) {
     glm::vec3 target_pos {0.f, 0.f, 0.f};
 
-    if (m_target) {
-        Transform* target_trans {m_target->get_component<Transform>()};
+    GameObject* target_obj {Scene::get_active()->get_obj(target)};
+
+    if (target_obj) {
+        Transform* target_trans {target_obj->get_component<Transform>()};
 
         if (target_trans) {
             target_pos = target_trans->pos;
         }
     }
 
-    m_yaw = std::fmod(m_yaw - m_sensitivity * (float)(state.mouse_dx/1000000), glm::two_pi<float>());
-    m_pitch = glm::clamp(m_pitch + m_sensitivity * (float)(state.mouse_dy/1000000), -glm::half_pi<float>() + 0.1f, glm::half_pi<float>() - 0.1f);
+    m_yaw = std::fmod(m_yaw - sensitivity * (float)(state.mouse_dx/1000000), glm::two_pi<float>());
+    m_pitch = glm::clamp(m_pitch + sensitivity * (float)(state.mouse_dy/1000000), -glm::half_pi<float>() + 0.1f, glm::half_pi<float>() - 0.1f);
  
-    m_trans->pos = glm::vec3{m_distance * sin(m_yaw) * cos(m_pitch), m_distance * sin(m_pitch), m_distance * cos(m_yaw) * cos(m_pitch)} + target_pos;
+    m_trans->pos = glm::vec3{distance * sin(m_yaw) * cos(m_pitch), distance * sin(m_pitch), distance * cos(m_yaw) * cos(m_pitch)} + target_pos;
  
     glm::quat yaw {glm::angleAxis(m_yaw + glm::pi<float>(), Camera::up)};  
     glm::quat pitch {glm::angleAxis(m_pitch + glm::pi<float>(), Camera::right)};

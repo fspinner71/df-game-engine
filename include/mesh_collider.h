@@ -13,23 +13,26 @@ struct Triangle {
 
 class MeshCollider : public Collider {
 public:
-    MeshCollider(Mesh* mesh);
+    MeshCollider(int mesh);
 
     virtual Collision test(Collider* other) override;
 
     virtual bool start() override;
-
-    Transform* offset();
 
     virtual Collision test_capsule(CapsuleCollider* other) override;
     virtual Collision test_mesh(MeshCollider* other) override;
 
     const std::vector<Triangle>& triangles() const;
 
+    int mesh {};
+
+    std::span<const Field> get_fields() const override {return fields;}
+    static inline std::array<Field, 1> fields {
+        Field{"Mesh", FieldType::MeshID, Field::offset_of(&MeshCollider::mesh)}
+    };
+
 private:
-    Mesh* m_mesh {};
     std::vector<Triangle> m_tris {};
-    Transform m_offset {};
 };
 
 #endif

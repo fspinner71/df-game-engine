@@ -16,8 +16,14 @@ public:
     
     virtual bool start() override;
     virtual void update(WindowState& state) override;
+    
+    float sensitivity {};
+
+    std::span<const Field> get_fields() const override {return fields;}
+    static inline std::array<Field, 1> fields {
+        Field{"Sensitivity", FieldType::Float, Field::offset_of(&FPSCameraController::sensitivity)}
+    };
 private:
-    float m_sensitivity {};
 
     float m_pitch {};
     float m_yaw {};

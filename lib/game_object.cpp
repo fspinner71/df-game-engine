@@ -45,7 +45,6 @@ std::vector<int>& GameObject::children() {
 }
 
 void GameObject::parent(int p) {
-    std::cout << name << std::endl;
     GameObject* parent {Scene::get_active()->get_obj(p)};
     if (!parent || parent == this) {
         return;
@@ -78,12 +77,12 @@ void GameObject::update(WindowState& state) {
 }
 
 #include <transform.h>
-#include <model.h>
 #include <camera.h>
+#include <mesh_renderer.h>
 #include <iostream>
 void GameObject::draw(glm::mat4 view, glm::mat4 proj, glm::mat4 current_space) { 
 
-    Model* model {get_component<Model>()};
+    MeshRenderer* model {get_component<MeshRenderer>()};
 
     if (model) {
         model->draw(view, proj, current_space);

@@ -2,6 +2,8 @@
 
 #include <iostream>
 
+AssetManager* AssetManager::m_active {};
+
 AssetManager::~AssetManager() {
     for (Texture* tex : m_textures) {
         delete tex;
@@ -9,12 +11,25 @@ AssetManager::~AssetManager() {
     for(Mesh* mesh : m_meshes) {
         delete mesh;
     }
+    for(Shader* shader : m_shaders) {
+        delete shader;
+    }
+    for (Material* mat : m_materials) {
+        delete mat;
+    }
 }
 
-unsigned AssetManager::add_texture(Texture* texture, std::string name) {
+AssetManager* AssetManager::get_active() {
+    return m_active;
+}
+void AssetManager::set_active(AssetManager* active) {
+    m_active = active;
+}
+
+int AssetManager::add_texture(Texture* texture, std::string name) {
     if (m_texture_ids.contains(name)) {
         std::cout << "Texture " << name << " already exists" << std::endl;
-        return m_textures.size();
+        return -1;
     }
 
     m_texture_ids[name] = m_textures.size();
@@ -23,10 +38,10 @@ unsigned AssetManager::add_texture(Texture* texture, std::string name) {
     return m_textures.size() - 1;
 }
 
-unsigned AssetManager::add_mesh(Mesh* mesh, std::string name) {
+int AssetManager::add_mesh(Mesh* mesh, std::string name) {
     if (m_mesh_ids.contains(name)) {
         std::cout << "Mesh " << name << "already exists" << std::endl;
-        return m_meshes.size();
+        return -1;
     }
 
     m_mesh_ids[name] = m_meshes.size();
@@ -35,7 +50,7 @@ unsigned AssetManager::add_mesh(Mesh* mesh, std::string name) {
     return m_meshes.size() - 1;
 }
 
-unsigned AssetManager::add_mesh(const char* path, std::string name) {
+int AssetManager::add_mesh(const char* path, std::string name) {
     std::vector<Mesh*> meshes {get_meshes(path)};
 
     if (meshes.size() == 0) {
@@ -45,7 +60,7 @@ unsigned AssetManager::add_mesh(const char* path, std::string name) {
 
         if (m_mesh_ids.contains(name)) {
             std::cout << "Mesh " << name << "already exists" << std::endl;
-            return m_meshes.size();
+            return -1;
         }
 
         m_mesh_ids[name] = m_meshes.size();
@@ -69,10 +84,10 @@ unsigned AssetManager::add_mesh(const char* path, std::string name) {
     return pos;
 }
 
-unsigned AssetManager::add_texture(const char* path, std::string name) {
+int AssetManager::add_texture(const char* path, std::string name) {
     if (m_texture_ids.contains(name)) {
         std::cout << "Texture " << name << "already exists" << std::endl;
-        return m_textures.size();
+        return -1;
     }
 
     m_texture_ids[name] = m_textures.size();
@@ -80,6 +95,37 @@ unsigned AssetManager::add_texture(const char* path, std::string name) {
 
     return m_textures.size() - 1;
 }
+
+int AssetManager::add_shader(const char* vertex_path, const char* fragment_path, std::string name) {
+    if (m_shader_ids.contains(name)) {
+        std::cout << "Shader " << name << "already exists" << std::endl;
+        return -1;
+    }
+
+    m_shader_ids[name] = m_shaders.size();
+    m_shaders.push_back(new Shader(vertex_path, fragment_path));
+
+    return m_shaders.size() - 1;
+}
+
+int AssetManager::add_material(IDMaterial mat, std::string name) {
+    if (m_material_ids.contains(name)) {
+        std::cout << "Material " << name << " already exists" << std::endl;
+        return -1;
+    }
+
+    m_material_ids[name] = m_materials.size();
+    m_materials.push_back(new Material(
+                get_shader(mat.shader_id),
+                get_texture(mat.diffuse_id),
+                get_texture(mat.normal_id),
+                get_texture(mat.roughness_id),
+                get_texture(mat.metallic_id)
+    ));
+
+    return m_materials.size() - 1;
+}
+
 
 std::vector<Mesh*> AssetManager::get_meshes(const char* path) {
     std::vector<Mesh*> meshes {};
@@ -162,8 +208,26 @@ Texture* AssetManager::get_texture(std::string name) {
 
     return m_textures[m_texture_ids[name]];
 }
+Shader* AssetManager::get_shader(std::string name) {
+    if (!m_shader_ids.contains(name)) {
+        std::cout << "Shader " << name << " not found" << std::endl;
+        return nullptr;
+    } 
+    
+    return m_shaders[m_shader_ids[name]];
+}
 
-Mesh* AssetManager::get_mesh(unsigned i) {
+
+Material* AssetManager::get_material(std::string name) {
+    if (!m_material_ids.contains(name)) {
+        std::cout << "Material " << name << " not found" << std::endl;
+        return nullptr;
+    } 
+
+    return m_materials[m_material_ids[name]];
+}
+
+Mesh* AssetManager::get_mesh(int i) {
     if (i >= m_meshes.size()) {
         std::cout << i << " is out of range for meshes" << std::endl;
         return nullptr;
@@ -172,7 +236,7 @@ Mesh* AssetManager::get_mesh(unsigned i) {
     return m_meshes[i];
 }
 
-Texture* AssetManager::get_texture(unsigned i) {
+Texture* AssetManager::get_texture(int i) {
     if (i >= m_textures.size()) {
         std::cout << i << " is out of range for textures" << std::endl;
         return nullptr;
@@ -180,8 +244,25 @@ Texture* AssetManager::get_texture(unsigned i) {
 
     return m_textures[i];
 }
+Shader* AssetManager::get_shader(int i) {
+    if (i >= m_shaders.size()) {
+        std::cout << i << " is out of range for shaders" << std::endl;
+        return nullptr;
+    }
 
-unsigned AssetManager::get_mesh_id(std::string name) {
+    return m_shaders[i];
+}
+
+Material* AssetManager::get_material(int i) {
+    if (i >= m_materials.size()) {
+        std::cout << i << " is out of range for materials" << std::endl;
+        return nullptr;
+    }
+
+    return m_materials[i];
+}
+
+int AssetManager::get_mesh_id(std::string name) {
     if (!m_mesh_ids.contains(name)) {
         std::cout << "No mesh called " << name << std::endl;
         return m_meshes.size();
@@ -189,10 +270,25 @@ unsigned AssetManager::get_mesh_id(std::string name) {
     return m_mesh_ids[name];
 }
 
-unsigned AssetManager::get_texture_id(std::string name) {
+int AssetManager::get_texture_id(std::string name) {
     if (!m_texture_ids.contains(name)) {
         std::cout << "No texture called " << name << std::endl;
         return m_textures.size();
     }
     return m_texture_ids[name];
+}
+int AssetManager::get_shader_id(std::string name) {
+    if (!m_shader_ids.contains(name)) {
+        std::cout << "No shader called " << name << std::endl;
+        return m_shaders.size();
+    }
+    return m_shader_ids[name];
+}
+
+int AssetManager::get_material_id(std::string name) {
+    if (!m_material_ids.contains(name)) {
+        std::cout << "No material called " << name << std::endl;
+        return m_materials.size();
+    }
+    return m_material_ids[name];
 }

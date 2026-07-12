@@ -4,7 +4,6 @@
 #include <utility>
 #include <unordered_map>
 #include <span>
-#include <array>
 
 #include <window.h>
 #include <shader.h>
@@ -17,6 +16,10 @@ enum FieldType {
     Float,
     Bool,
     String,
+    Vec2,
+    Vec3,
+    Vec4,
+    Quat,
     GameObjectID,
     MeshID,
     TextureID,
@@ -26,7 +29,12 @@ enum FieldType {
 struct Field {
     std::string name {};
     FieldType type {};
-    int location {};
+    size_t location {};
+
+    template<typename class_type, typename member_type>
+    static constexpr size_t offset_of(member_type class_type:: *member_ptr) {
+        return reinterpret_cast<size_t>(&(reinterpret_cast<class_type*>(0)->*member_ptr));
+    }
 };
 
 class GameObject;
@@ -47,14 +55,6 @@ public:
     virtual std::span<const Field> get_fields() const = 0;
 private:
     GameObject* m_owner {};
-};
-
-template <typename T>
-class ComponentBase : public Component {
-public:
-    std::span<const Field> get_fields() const override {
-        return T::fields;
-    }
 };
 
 class GameObject {

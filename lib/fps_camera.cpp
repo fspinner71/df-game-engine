@@ -2,7 +2,7 @@
 #include <iostream>
 
 FPSCameraController::FPSCameraController(float sensitivity)
-: m_sensitivity{sensitivity} {
+: sensitivity{sensitivity} {
 
 }
 
@@ -25,8 +25,8 @@ bool FPSCameraController::start() {
 
 void FPSCameraController::update(WindowState& state) {
  
-    m_yaw = std::fmod(m_yaw - m_sensitivity * (float)(state.mouse_dx/1000000), glm::two_pi<float>());
-    m_pitch = glm::clamp(m_pitch - m_sensitivity * (float)(state.mouse_dy/1000000), -glm::half_pi<float>() + 0.1f, glm::half_pi<float>() - 0.1f);
+    m_yaw = std::fmod(m_yaw - sensitivity * (float)(state.mouse_dx/1000000), glm::two_pi<float>());
+    m_pitch = glm::clamp(m_pitch - sensitivity * (float)(state.mouse_dy/1000000), -glm::half_pi<float>() + 0.1f, glm::half_pi<float>() - 0.1f);
 
     glm::quat yaw {glm::angleAxis(m_yaw, Camera::up)};
     glm::quat pitch {glm::angleAxis(m_pitch, Camera::right)};

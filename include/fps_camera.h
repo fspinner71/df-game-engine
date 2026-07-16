@@ -20,6 +20,9 @@ public:
     float sensitivity {};
 
     std::span<const Field> get_fields() const override {return fields;}
+    const std::string& get_name() const override {return name;} 
+
+    static inline const std::string name {"First Person Camera"};
     static inline std::array<Field, 1> fields {
         Field{"Sensitivity", FieldType::Float, Field::offset_of(&FPSCameraController::sensitivity)}
     };

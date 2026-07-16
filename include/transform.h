@@ -23,6 +23,9 @@ public:
     glm::vec3 scale {};
 
     std::span<const Field> get_fields() const override {return fields;}
+    const std::string& get_name() const override {return name;} 
+
+    static inline const std::string name {"Transform"};
     static inline std::array<Field, 3> fields {
         Field{"Position", FieldType::Vec3, Field::offset_of(&Transform::pos)},
         Field{"Rotation", FieldType::Quat, Field::offset_of(&Transform::rot)},

@@ -1,6 +1,8 @@
 #include <physics_body.h>
 #include <iostream>
 
+REGISTER_COMPONENT(PhysicsBody, PhysicsBody::name)
+
 bool PhysicsBody::start() {
     m_trans = owner()->get_component<Transform>();
     if (!m_trans) {

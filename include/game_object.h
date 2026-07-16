@@ -4,6 +4,7 @@
 #include <utility>
 #include <unordered_map>
 #include <span>
+#include <functional>
 
 #include <window.h>
 #include <shader.h>
@@ -37,6 +38,7 @@ struct Field {
     }
 };
 
+class Scene;
 class GameObject;
 
 class Component {
@@ -52,6 +54,7 @@ public:
     void owner(GameObject* owner);
     GameObject* owner() const;
 
+    virtual const std::string& get_name() const = 0;
     virtual std::span<const Field> get_fields() const = 0;
 private:
     GameObject* m_owner {};
@@ -64,6 +67,8 @@ public:
     GameObject(int uuid, std::string name = "", int parent=0);
     ~GameObject();
 
+    int uuid() const;
+
     bool start();
 
     void physics_update(WindowState& state);
@@ -72,6 +77,9 @@ public:
 
     int parent();
     void parent(int p);
+    void parent(int p, Scene* scene);
+
+    const std::unordered_map<size_t, Component*>& components();
     
     std::vector<int>& children();
 
@@ -113,5 +121,43 @@ private:
     std::vector<int> m_children {};
     int m_parent {0};
 };
+
+class ComponentRegistry {
+public:
+    using Factory = std::function<Component*(GameObject*)>;
+
+    static ComponentRegistry& instance() {
+        static ComponentRegistry reg;
+        return reg;
+    }
+
+    void register_component(const std::string& name, Factory factory) {
+        m_factories[name] = std::move(factory);
+    }
+
+    Component* create(GameObject* owner, std::string name) {
+        auto it {m_factories.find(name)};
+        if (it == m_factories.end()) {
+            return nullptr;
+        }
+
+        return it->second(owner);
+    }
+
+private:
+    std::unordered_map<std::string, Factory> m_factories {};
+};
+
+template<typename T>
+struct ComponentRegistrar {
+    ComponentRegistrar(const std::string& name) {
+        ComponentRegistry::instance().register_component(name, [](GameObject* owner) {
+            return owner->add_component<T>();
+        });
+    }
+};
+
+#define REGISTER_COMPONENT(type, name) \
+    static ComponentRegistrar<type> _registrar(name);
 
 #endif

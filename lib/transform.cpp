@@ -1,6 +1,7 @@
 #include <transform.h>
 #include <glm/gtc/matrix_transform.hpp>
 
+REGISTER_COMPONENT(Transform, Transform::name)
 
 Transform::Transform()
 : Component(), pos{0.f, 0.f, 0.f}, rot{glm::identity<glm::quat>()}, scale{1.f, 1.f, 1.f} {

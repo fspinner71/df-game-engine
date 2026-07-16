@@ -1,11 +1,9 @@
 #include <camera.h>
 
-Camera::Camera(float fov, float aspect)
-: fov{fov}, aspect_ratio{aspect}, m_projection{glm::perspective(fov, aspect, 0.1f, 100.f)} {
+REGISTER_COMPONENT(Camera, Camera::name)
 
-}
 
-void Camera::update(double delta, WindowState& state) { 
+void Camera::update(WindowState& state) { 
     m_projection = glm::perspective(fov, aspect_ratio, 0.1f, 100.f);
 }
 

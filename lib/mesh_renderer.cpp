@@ -1,10 +1,7 @@
 #include <mesh_renderer.h>
 
+REGISTER_COMPONENT(MeshRenderer, MeshRenderer::name)
 
-MeshRenderer::MeshRenderer(int mesh, int mat)
-: mesh{mesh}, material{mat} {
-
-}
 
 MeshRenderer::MeshRenderer(const MeshRenderer& other)
 : mesh{other.mesh}, material{other.material} {

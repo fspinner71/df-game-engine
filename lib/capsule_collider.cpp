@@ -2,14 +2,15 @@
 #include <mesh_collider.h>
 #include <math_helper.h>
 
-CapsuleCollider::CapsuleCollider(float height, float radius)
-: height{height}, radius{radius} {
-}
+REGISTER_COMPONENT(CapsuleCollider, CapsuleCollider::name)
 
 Collision CapsuleCollider::test(Collider* other) {
-    return other->test_capsule(this);
+    Collision c {other->test_capsule(this)};
+    c.normal = -c.normal;
+    return c;
 }
 
+#include <iostream>
 Collision CapsuleCollider::test_mesh(MeshCollider* other) {
     const std::vector<Triangle>& tris {other->triangles()};
 

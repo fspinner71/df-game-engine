@@ -3,10 +3,7 @@
 
 #include <scene.h>
 
-CharacterController::CharacterController(float speed, float jump_vel, float rot_speed) 
-: speed {speed}, jump_vel{jump_vel}, rot_speed{rot_speed} {
-
-}
+REGISTER_COMPONENT(CharacterController, CharacterController::name);
 
 bool CharacterController::start() {
     m_trans = owner()->get_component<Transform>();

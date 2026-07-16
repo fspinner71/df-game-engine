@@ -18,6 +18,9 @@ public:
 
 
     std::span<const Field> get_fields() const override {return fields;}
+    const std::string& get_name() const override {return name;} 
+
+    static inline const std::string name {"Physics Body"};
     static inline std::array<Field, 0> fields {};
 private:
     Transform* m_trans {};

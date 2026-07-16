@@ -13,7 +13,7 @@ struct Triangle {
 
 class MeshCollider : public Collider {
 public:
-    MeshCollider(int mesh);
+    MeshCollider() = default;
 
     virtual Collision test(Collider* other) override;
 
@@ -27,6 +27,9 @@ public:
     int mesh {};
 
     std::span<const Field> get_fields() const override {return fields;}
+    const std::string& get_name() const override {return name;} 
+
+    static inline const std::string name {"Mesh Collider"};
     static inline std::array<Field, 1> fields {
         Field{"Mesh", FieldType::MeshID, Field::offset_of(&MeshCollider::mesh)}
     };

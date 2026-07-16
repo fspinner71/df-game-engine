@@ -1,6 +1,8 @@
 #include <fps_camera.h>
 #include <iostream>
 
+REGISTER_COMPONENT(FPSCameraController, FPSCameraController::name)
+
 FPSCameraController::FPSCameraController(float sensitivity)
 : sensitivity{sensitivity} {
 

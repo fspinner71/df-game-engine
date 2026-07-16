@@ -17,7 +17,7 @@ GameObject* Component::owner() const {
     return m_owner;
 }
 GameObject::GameObject(int uuid, std::string name, int parent) 
-: m_uuid{uuid}, name{name} {
+: m_uuid{uuid}, name{name}, m_parent{parent} {
 
 }
 
@@ -44,13 +44,21 @@ std::vector<int>& GameObject::children() {
     return m_children;
 }
 
+int GameObject::uuid() const {
+    return m_uuid;
+}
+
 void GameObject::parent(int p) {
-    GameObject* parent {Scene::get_active()->get_obj(p)};
+   parent(p, Scene::get_active()); 
+}
+
+void GameObject::parent(int p, Scene* scene) {
+    GameObject* parent {scene->get_obj(p)};
     if (!parent || parent == this) {
         return;
     }
 
-    GameObject* current_parent {Scene::get_active()->get_obj(m_parent)};
+    GameObject* current_parent {scene->get_obj(m_parent)};
     std::vector<int>& siblings {current_parent->children()};
 
     auto it {std::find(siblings.begin(), siblings.end(), m_uuid)};
@@ -61,6 +69,10 @@ void GameObject::parent(int p) {
 
     parent->children().push_back(m_uuid);
     m_parent = p;
+}
+
+const std::unordered_map<size_t, Component*>& GameObject::components() {
+    return m_components;
 }
 
 void GameObject::physics_update(WindowState& state) {
@@ -81,7 +93,6 @@ void GameObject::update(WindowState& state) {
 #include <mesh_renderer.h>
 #include <iostream>
 void GameObject::draw(glm::mat4 view, glm::mat4 proj, glm::mat4 current_space) { 
-
     MeshRenderer* model {get_component<MeshRenderer>()};
 
     if (model) {

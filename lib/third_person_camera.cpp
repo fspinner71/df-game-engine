@@ -2,10 +2,7 @@
 #include <scene.h>
 #include <iostream>
 
-ThirdPersonCameraController::ThirdPersonCameraController(int target, float sensitivity, float distance) 
-: target{target}, sensitivity{sensitivity}, distance{distance} {
-
-}
+REGISTER_COMPONENT(ThirdPersonCameraController, ThirdPersonCameraController::name)
 
 bool ThirdPersonCameraController::start() {
     m_trans = owner()->get_component<Transform>();

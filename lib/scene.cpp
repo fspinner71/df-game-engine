@@ -1,6 +1,8 @@
 #include <scene.h>
 #include <iostream>
 
+#include <fstream>
+
 Scene* Scene::active_scene {};
 
 Scene::Scene() {
@@ -9,16 +11,46 @@ Scene::Scene() {
     m_objects[0] = workspace;
 }
 
+Scene::Scene(const char* file) {
+    
+    std::ifstream f {file};
+    if (!f) {
+        std::cout << "Could not open file " << file << std::endl;
+        return;
+    }
+    json j {};
+    f >> j;
+    if (f.fail()) {
+        std::cout << "Failed to parse file " << file << std::endl;
+        return;
+    }
+
+    GameObject* workspace {new GameObject(0, "workspace")};
+    workspace->add_component<Transform>();
+    m_objects[0] = workspace;
+
+    deserialize(0, j); 
+    set_camera(j["camera"]);
+
+    for (auto& pair : m_objects) {
+        pair.second->parent(pair.second->parent(), this);
+    }
+
+    std::cout << "Loaded scene from " << file << std::endl;
+}
+
 Scene::~Scene() {
     for (auto& pair : m_objects) {
         delete pair.second;
     }
 }
 
-int Scene::add_obj(std::string name, int parent) {
+int Scene::add_obj(std::string name, int parent, int uuid) {
     unsigned i {0};
-    while (m_objects[i]) {
-        ++i;
+    if (uuid == -1 || m_objects[i]) {
+        while (m_objects[i]) {
+            ++i;
+        }
     }
 
     GameObject* obj {new GameObject(i, name, parent)};
@@ -102,6 +134,37 @@ void Scene::update(WindowState& state) {
     for (auto& pair : active_scene->m_objects) {
         pair.second->physics_update(state);
     }
+
+    for (auto it {active_scene->m_objects.begin()}; it != active_scene->m_objects.end(); ++it) {
+        Collider* c1 {it->second->get_component<Collider>()};
+        if (!c1) {
+            continue;
+        }
+        for (auto it2 {std::next(it)}; it2 != active_scene->m_objects.end(); ++it2) {
+            Collider* c2 {it2->second->get_component<Collider>()};
+            if (!c2) {
+                continue;
+            }
+
+            Collision c {c1->test(c2)};
+            if (!c.collided) {
+                continue;
+            }
+
+            PhysicsBody* p1 {it->second->get_component<PhysicsBody>()};
+            if (p1) {
+                p1->resolve(c.depth, c.normal);
+            }
+
+            PhysicsBody* p2 {it2->second->get_component<PhysicsBody>()};
+            if (p2) {
+                p2->resolve(c.depth, -c.normal);
+            }
+
+            ++it2;
+        }
+    } 
+
 }
 
 void Scene::draw() {
@@ -110,6 +173,7 @@ void Scene::draw() {
         return;
     }
     if (!active_scene->m_objects[active_scene->m_camera]) {
+        std::cout << "No active camera on draw" << std::endl;
         return;
     }
 
@@ -144,4 +208,109 @@ void Scene::set_camera(int uuid) {
 
 int Scene::get_camera() {
     return m_camera;
+}
+
+void Scene::save(const char* file) {
+    json j {};
+
+    j["objects"] = json::object();
+    j["camera"] = m_camera;
+
+    for (int child : m_objects[0]->children()) {
+        serialize(m_objects[child], j["objects"]);
+    }
+
+    std::ofstream f {file};
+    if (!f) {
+        std::cout << "Failed to open/create file " << file << std::endl;
+        f.close();
+        return;
+    }
+    f << std::setw(4) << j;
+    if (f.fail()) {
+        std::cout << "Failed to save scene to " << file << std::endl;
+    } else {
+        std::cout << "Saved scene to " << file << std::endl;
+    }
+    f.close();
+}
+
+void Scene::serialize(GameObject* obj, json& j) {
+    std::string uuid {std::to_string(obj->uuid())};
+    j[uuid] = {
+        {"name", obj->name},
+        {"components", json::object()}
+    };
+
+    for (auto& pair : obj->components()) {
+        Component* comp {pair.second};
+        j[uuid]["components"][comp->get_name()] = json::object();
+        json& j2 {j[uuid]["components"][comp->get_name()]};
+
+        for (const Field& field : comp->get_fields()) {
+            void* loc {reinterpret_cast<char*>(comp) + field.location};
+            json& target {j2[field.name]};
+
+            switch(field.type) {
+            case FieldType::Int:    read_field<int>(loc, target);   break;
+            case FieldType::Float:  read_field<float>(loc, target); break;
+            case FieldType::Bool:   read_field<bool>(loc, target);  break;
+            case FieldType::String: read_field<std::string>(loc, target);   break;
+            case FieldType::Vec2:   read_field<glm::vec2>(loc, target); break;
+            case FieldType::Vec3:   read_field<glm::vec3>(loc, target); break;
+            case FieldType::Vec4:   read_field<glm::vec4>(loc, target); break;
+            case FieldType::Quat:   read_field<glm::quat>(loc, target); break;
+            case FieldType::GameObjectID:   read_field<int>(loc, target);   break;
+            case FieldType::MeshID:     read_field<int>(loc, target);   break;
+            case FieldType::TextureID:  read_field<int>(loc, target);   break;
+            case FieldType::MaterialID: read_field<int>(loc, target);   break;
+            }
+        }
+    }
+
+    j[uuid]["objects"] = json::object();
+    for (int child : obj->children()) {
+        serialize(m_objects[child], j[uuid]["objects"]);
+    }
+}
+
+void Scene::deserialize(int parent, const json& j) {
+    for (auto& pair : j["objects"].items()) {
+        int uuid {std::stoi(pair.key())};
+        const json& obj_data {pair.value()};
+
+        GameObject* obj {get_obj(add_obj(obj_data["name"], parent, uuid))};
+
+        for (auto& comp_pair : j["objects"][pair.key()]["components"].items()) {
+            Component* comp {ComponentRegistry::instance().create(obj, comp_pair.key())}; 
+
+            const json& comp_data {comp_pair.value()};
+
+            for (const Field& field : comp->get_fields()) {
+                if (!comp_data.contains(field.name)) {
+                    continue;
+                }
+
+                const json& field_data {comp_data[field.name]};
+                void* loc {reinterpret_cast<char*>(comp) + field.location};
+
+                switch(field.type) {
+                case FieldType::Int:    write_field<int>(loc, field_data);  break;
+                case FieldType::Float:  write_field<float>(loc, field_data);    break;
+                case FieldType::Bool:   write_field<bool>(loc, field_data); break;
+                case FieldType::String: write_field<std::string>(loc, field_data);  break;
+                case FieldType::Vec2:   write_field<glm::vec2>(loc, field_data);    break;
+                case FieldType::Vec3:   write_field<glm::vec3>(loc, field_data);    break;
+                case FieldType::Vec4:   write_field<glm::vec4>(loc, field_data);    break;
+                case FieldType::Quat:   write_field<glm::quat>(loc, field_data);    break;
+                case FieldType::GameObjectID:   write_field<int>(loc, field_data);  break;
+                case FieldType::MeshID: write_field<int>(loc, field_data);  break;
+                case FieldType::TextureID:  write_field<int>(loc, field_data);  break;
+                case FieldType::MaterialID: write_field<int>(loc, field_data);  break;
+                }
+            }
+        }
+
+        deserialize(uuid, obj_data);
+    }  
 }

@@ -7,14 +7,22 @@
 #include <shader.h>
 #include <camera.h>
 #include <transform.h>
+#include <collider.h>
 #include <game_object.h>
+
+#include <nlohmann/json.hpp>
+#include <glm_json.h>
+using json = nlohmann::json;
+
+
 
 class Scene {
 public:
     Scene();
+    Scene(const char* file);
     ~Scene();
  
-    int add_obj(std::string name="", int parent=0);
+    int add_obj(std::string name="", int parent=0, int uuid=-1);
     bool remove_obj(int uuid);
     GameObject* get_obj(int uuid);
     int get_obj_id(std::string& name);
@@ -30,12 +38,25 @@ public:
 
     static void draw();
 
+    void save(const char* file);
+
 private:
     int m_camera {};
 
     std::unordered_map<int, GameObject*> m_objects {};
 
     static Scene* active_scene;
+
+    template<typename T>
+    void write_field(void* loc, const json& value) {
+        *reinterpret_cast<T*>(loc) = value.get<T>();
+    }
+    template<typename T>
+    void read_field(void* loc, json& target) {
+        target = *reinterpret_cast<T*>(loc);
+    }
+    void deserialize(int parent, const json& j);
+    void serialize(GameObject* obj, json& j);
 };
 
 #endif

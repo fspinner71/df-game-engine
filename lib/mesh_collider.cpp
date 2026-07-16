@@ -4,10 +4,8 @@
 
 #include <transform.h>
 
-MeshCollider::MeshCollider(int mesh)
-: mesh{mesh} {
-    
-}
+REGISTER_COMPONENT(MeshCollider, MeshCollider::name)
+
 
 bool MeshCollider::start() {
     if (!Collider::start()) {
@@ -55,10 +53,9 @@ Collision MeshCollider::test(Collider* other) {
 }
 
 Collision MeshCollider::test_capsule(CapsuleCollider* other) {
-    //Collision collision {other->test_mesh(this)};
-    //collision.normal *= -1;
-    //return collision;
-    return {};
+    Collision collision {other->test_mesh(this)};
+    collision.normal *= -1;
+    return collision;
 }
 
 Collision MeshCollider::test_mesh(MeshCollider* other) {

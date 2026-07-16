@@ -8,7 +8,7 @@
 
 class ThirdPersonCameraController : public Component {
 public:
-    ThirdPersonCameraController(int target, float sensitivity = 500, float distance = 1);
+    ThirdPersonCameraController() = default;
 
     virtual bool start() override;
     virtual void update(WindowState& state) override;
@@ -18,6 +18,9 @@ public:
     int target {};
 
     std::span<const Field> get_fields() const override {return fields;}
+    const std::string& get_name() const override {return name;} 
+
+    static inline const std::string name {"Third Person Camera"};
     static inline std::array<Field, 3> fields {
         Field{"Sensitivity", FieldType::Float, Field::offset_of(&ThirdPersonCameraController::sensitivity)},
         Field{"Distance", FieldType::Float, Field::offset_of(&ThirdPersonCameraController::distance)},

@@ -1,0 +1,238 @@
+{
+    "camera": 8,
+    "objects": {
+        "1": {
+            "components": {
+                "Mesh Collider": {
+                    "Mesh": 2
+                },
+                "Mesh Renderer": {
+                    "Material": 2,
+                    "Mesh": 2
+                },
+                "Transform": {
+                    "Position": [
+                        0.0,
+                        1.0,
+                        0.0
+                    ],
+                    "Rotation": [
+                        -0.7071067690849304,
+                        0.0,
+                        0.0,
+                        0.7071067690849304
+                    ],
+                    "Scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            },
+            "name": "terrain",
+            "objects": {}
+        },
+        "2": {
+            "components": {
+                "Transform": {
+                    "Position": [
+                        0.5,
+                        0.5,
+                        0.0
+                    ],
+                    "Rotation": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        1.0
+                    ],
+                    "Scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            },
+            "name": "wizard",
+            "objects": {
+                "3": {
+                    "components": {
+                        "Mesh Renderer": {
+                            "Material": 0,
+                            "Mesh": 0
+                        },
+                        "Transform": {
+                            "Position": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "Rotation": [
+                                -3.0908619663705394e-08,
+                                -0.7071067690849304,
+                                -0.7071067690849304,
+                                -3.0908619663705394e-08
+                            ],
+                            "Scale": [
+                                0.009999999776482582,
+                                0.009999999776482582,
+                                0.009999999776482582
+                            ]
+                        }
+                    },
+                    "name": "wizard mesh",
+                    "objects": {}
+                }
+            }
+        },
+        "4": {
+            "components": {
+                "Transform": {
+                    "Position": [
+                        -0.5,
+                        2.0,
+                        0.0
+                    ],
+                    "Rotation": [
+                        -0.7071067690849304,
+                        0.0,
+                        0.0,
+                        0.7071067690849304
+                    ],
+                    "Scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            },
+            "name": "skeleton",
+            "objects": {
+                "5": {
+                    "components": {
+                        "Mesh Renderer": {
+                            "Material": 1,
+                            "Mesh": 1
+                        },
+                        "Transform": {
+                            "Position": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "Rotation": [
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0
+                            ],
+                            "Scale": [
+                                0.15000000596046448,
+                                0.15000000596046448,
+                                0.15000000596046448
+                            ]
+                        }
+                    },
+                    "name": "skeleton mesh",
+                    "objects": {}
+                }
+            }
+        },
+        "6": {
+            "components": {
+                "Capsule Collider": {
+                    "Height": 0.675000011920929,
+                    "Radius": 0.25
+                },
+                "Character Controller": {
+                    "Jump Velocity": 5.0,
+                    "Rotation Speed": 10.0,
+                    "Speed": 2.5
+                },
+                "Physics Body": {},
+                "Transform": {
+                    "Position": [
+                        0.0,
+                        4.0,
+                        2.0
+                    ],
+                    "Rotation": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        1.0
+                    ],
+                    "Scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            },
+            "name": "player",
+            "objects": {
+                "7": {
+                    "components": {
+                        "Mesh Renderer": {
+                            "Material": 0,
+                            "Mesh": 0
+                        },
+                        "Transform": {
+                            "Position": [
+                                0.0,
+                                0.20000000298023224,
+                                0.0
+                            ],
+                            "Rotation": [
+                                -0.7071067690849304,
+                                0.0,
+                                0.0,
+                                0.7071067690849304
+                            ],
+                            "Scale": [
+                                0.009999999776482582,
+                                0.009999999776482582,
+                                0.009999999776482582
+                            ]
+                        }
+                    },
+                    "name": "player mesh",
+                    "objects": {}
+                }
+            }
+        },
+        "8": {
+            "components": {
+                "Camera": {
+                    "Aspect Ratio": 1.0,
+                    "FOV": 0.7853981852531433
+                },
+                "Third Person Camera": {
+                    "Distance": 5.0,
+                    "Sensitivity": 500.0,
+                    "Target": 6
+                },
+                "Transform": {
+                    "Position": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "Rotation": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        1.0
+                    ],
+                    "Scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            },
+            "name": "camera",
+            "objects": {}
+        }
+    }
+}

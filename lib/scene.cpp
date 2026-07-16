@@ -72,7 +72,7 @@ GameObject* Scene::get_obj(int uuid) {
     return it->second;
 }
 
-int Scene::get_obj_id(std::string& name) {
+int Scene::get_obj_id(const std::string& name) {
     for (auto& pair : m_objects) {
         if (pair.second->name == name) {
             return pair.first;

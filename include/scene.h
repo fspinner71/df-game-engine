@@ -25,7 +25,7 @@ public:
     int add_obj(std::string name="", int parent=0, int uuid=-1);
     bool remove_obj(int uuid);
     GameObject* get_obj(int uuid);
-    int get_obj_id(std::string& name);
+    int get_obj_id(const std::string& name);
 
     void set_camera(int uuid);
     int get_camera();

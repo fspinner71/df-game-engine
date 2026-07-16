@@ -77,13 +77,14 @@ int main() {
         return -1;
     }
 
+    Transform* wiz_transform {scene.get_obj(scene.get_obj_id("wizard"))->get_component<Transform>()};
 
     while (!window.should_close()) {
         WindowState state {window.update()};
         glfwPollEvents();
 
-        //wiz_transform->pos.y = 0.2 * std::sin(2 * state.elapsed) + 2;
-        //wiz_transform->rot = glm::quat(glm::vec3{0.f, state.elapsed * 3, 0.f});
+        wiz_transform->pos.y = 0.2 * std::sin(2 * state.elapsed) + 2;
+        wiz_transform->rot = glm::quat(glm::vec3{0.f, state.elapsed * 3, 0.f});
         Scene::update(state);
  
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

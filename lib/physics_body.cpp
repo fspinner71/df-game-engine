@@ -15,7 +15,7 @@ bool PhysicsBody::start() {
 
 void PhysicsBody::physics_update(WindowState& state) {
     
-    velocity.y -= 5 * (float)state.delta;
+    velocity.y -= 10 * (float)state.delta;
 
     m_trans->pos += velocity * (float)state.delta; 
 

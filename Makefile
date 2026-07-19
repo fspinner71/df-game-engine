@@ -4,9 +4,11 @@ LIB = lib
 SRC = src
 BUILD = build
 BIN = bin
+IMGUI = $(LIB)/imgui
+BUILD_IMGUI = $(BUILD)/imgui
 
 LINK = -lglfw3 -lglm -lassimp -lz
-INCLUDE = -Iinclude
+INCLUDE = -Iinclude -Iinclude/imgui
 
 FLAGS = -std=c++20
 
@@ -28,11 +30,14 @@ $(BUILD)/%.o: $(LIB)/%.c | build
 $(BUILD)/%.o: $(LIB)/%.cpp | build
 	$(CXX) $(FLAGS) $(INCLUDE) -c $< -o $@
 
+
 $(BUILD)/%.o: $(SRC)/%.cpp | build
 	$(CXX) $(FLAGS) $(INCLUDE) -c $< -o $@
 
 build:
 	mkdir -p $(BUILD)
+	mkdir -p $(BUILD_IMGUI)
+
 
 bin: 
 	mkdir -p $(BIN)

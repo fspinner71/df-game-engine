@@ -18,7 +18,6 @@ public:
     glm::mat4 get_projection() const;
 
     float fov {};
-    float aspect_ratio {};
  
     void update(WindowState& state) override;
 
@@ -26,9 +25,8 @@ public:
     const std::string& get_name() const override {return name;} 
 
     static inline const std::string name {"Camera"};
-    static inline std::array<Field, 2> fields {
+    static inline std::array<Field, 1> fields {
         Field{"FOV", FieldType::Float, Field::offset_of(&Camera::fov)},
-        Field{"Aspect Ratio", FieldType::Float, Field::offset_of(&Camera::aspect_ratio)}
     };
     
 private:

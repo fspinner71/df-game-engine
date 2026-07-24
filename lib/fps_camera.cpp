@@ -27,6 +27,7 @@ bool FPSCameraController::start() {
 
 void FPSCameraController::update(WindowState& state) {
  
+
     m_yaw = std::fmod(m_yaw - sensitivity * (float)(state.mouse_dx/1000000), glm::two_pi<float>());
     m_pitch = glm::clamp(m_pitch - sensitivity * (float)(state.mouse_dy/1000000), -glm::half_pi<float>() + 0.1f, glm::half_pi<float>() - 0.1f);
 

@@ -12,7 +12,7 @@
 
 class FPSCameraController : public Component {
 public:
-    FPSCameraController(float sensitivity = 500); // speed in units per second, and sensitivity in radians per megapixel
+    FPSCameraController(float sensitivity = 1000); // speed in units per second, and sensitivity in radians per megapixel
     
     virtual bool start() override;
     virtual void update(WindowState& state) override;

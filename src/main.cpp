@@ -26,13 +26,10 @@
 
 #include <scene.h>
 
-#include <imgui/imgui.h>
-#include <imgui_impl_glfw.h>
-#include <imgui_impl_opengl3.h>
-
 
 int main() {
     Window window {};
+    Window::set_main(&window);
 
     int width {1600};
     int height {1600};
@@ -65,38 +62,10 @@ int main() {
     int skel_mat_id {asset_manager.add_material(IDMaterial{shader_id, skel_tex_id}, "skeleton")};
     int terrain_mat_id {asset_manager.add_material(IDMaterial{shader_id, terrain_tex_id}, "terrain")};
 
-    Scene scene("assets/scenes/scene.json");
-    Scene::set_active(&scene);
-    
-    scene.save("assets/scenes/scene.json");
-
-    glEnable(GL_DEPTH_TEST);
-    glEnable(GL_CULL_FACE);
-
-    window.mouse(false);
-
-    glClearColor(0.1f, 0.1f, 0.1f, 1.f);
-   
-    if (!Scene::start()) {
-        std::cout << "Scene failed to start" << std::endl;
-        return -1;
-    }
-
-    Transform* wiz_transform {scene.get_obj(scene.get_obj_id("wizard"))->get_component<Transform>()};
+    window.load_scene("assets/scenes/scene.json");
 
     while (!window.should_close()) {
         WindowState state {window.update()};
-        glfwPollEvents();
-
-        wiz_transform->pos.y = 0.2 * std::sin(2 * state.elapsed) + 2;
-        wiz_transform->rot = glm::quat(glm::vec3{0.f, state.elapsed * 3, 0.f});
-        Scene::update(state);
- 
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
- 
-        Scene::draw(); 
-        
-        glfwSwapBuffers(window.get());
     } 
    
 

@@ -45,6 +45,10 @@ Scene::~Scene() {
     }
 }
 
+const std::unordered_map<int, GameObject*> Scene::objects() const {
+    return m_objects;
+}
+
 int Scene::add_obj(std::string name, int parent, int uuid) {
     unsigned i {0};
     if (uuid == -1 || m_objects[i]) {
@@ -54,8 +58,6 @@ int Scene::add_obj(std::string name, int parent, int uuid) {
     }
 
     GameObject* obj {new GameObject(i, name, parent)};
-
-
 
     m_objects[i] = obj;
 
@@ -81,13 +83,46 @@ int Scene::get_obj_id(const std::string& name) {
     return -1;
 }
 
+void Scene::add_obj(GameObject* obj) {
+    if (m_objects.contains(obj->uuid())) {
+        return;
+    }
+
+    m_objects[obj->uuid()] = obj;
+}
+
+GameObject* Scene::move_obj(int uuid) {
+
+    auto it {m_objects.find(uuid)};
+
+    if (it == m_objects.end()) {
+        return nullptr;
+    }
+
+    GameObject* obj {it->second};
+
+    obj->parent(0);
+    std::vector<int>& children {m_objects[0]->children()};
+    children.erase(std::find(children.begin(), children.end(), uuid));
+
+    m_objects.erase(it);
+
+    return obj;
+}
+
 bool Scene::remove_obj(int uuid) {
     auto it {m_objects.find(uuid)};
     if (it == m_objects.end()) {
         return false;
     }
 
-    delete it->second;
+    GameObject* obj {it->second};
+
+    obj->parent(0);
+    std::vector<int>& children {m_objects[0]->children()};
+    children.erase(std::find(children.begin(), children.end(), uuid));
+
+    delete obj;
     m_objects.erase(it);
 
     return true;

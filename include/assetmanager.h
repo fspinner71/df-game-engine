@@ -43,6 +43,11 @@ public:
     Shader* get_shader(int i);
     Material* get_material(int i);
 
+    const std::unordered_map<std::string, int> mesh_ids() const;
+    const std::unordered_map<std::string, int> texture_ids() const;
+    const std::unordered_map<std::string, int> shader_ids() const;
+    const std::unordered_map<std::string, int> material_ids() const;
+
     int get_mesh_id(std::string name);
     int get_texture_id(std::string name);
     int get_shader_id(std::string name);

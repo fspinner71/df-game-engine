@@ -31,6 +31,9 @@ private:
     float m_yaw {};
 
     Transform* m_trans {};
+
+private:
+    bool m_locked {};
 };
 
 #endif

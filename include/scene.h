@@ -23,6 +23,8 @@ public:
     ~Scene();
  
     int add_obj(std::string name="", int parent=0, int uuid=-1);
+    void add_obj(GameObject* obj);
+    GameObject* move_obj(int uuid);
     bool remove_obj(int uuid);
     GameObject* get_obj(int uuid);
     int get_obj_id(const std::string& name);
@@ -39,6 +41,8 @@ public:
     static void draw();
 
     void save(const char* file);
+
+    const std::unordered_map<int, GameObject*> objects() const;
 
 private:
     int m_camera {};

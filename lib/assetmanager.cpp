@@ -292,3 +292,16 @@ int AssetManager::get_material_id(std::string name) {
     }
     return m_material_ids[name];
 }
+
+const std::unordered_map<std::string, int> AssetManager::mesh_ids() const {
+    return m_mesh_ids;
+}
+const std::unordered_map<std::string, int> AssetManager::texture_ids() const {
+    return m_texture_ids;
+}
+const std::unordered_map<std::string, int> AssetManager::shader_ids() const {
+    return m_shader_ids;
+}
+const std::unordered_map<std::string, int> AssetManager::material_ids() const {
+    return m_material_ids;
+}

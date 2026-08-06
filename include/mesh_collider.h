@@ -18,6 +18,7 @@ public:
     virtual Collision test(Collider* other) override;
 
     virtual bool start() override;
+    virtual void update(WindowState& state) override;
 
     virtual Collision test_capsule(CapsuleCollider* other) override;
     virtual Collision test_mesh(MeshCollider* other) override;

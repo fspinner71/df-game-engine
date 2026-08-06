@@ -152,6 +152,11 @@ void Window::load_scene(const std::string& path) {
 
 void Window::gui_tree(int i, Scene& scene) {
     GameObject* obj {scene.get_obj(i)};
+    if (!obj) {
+        std::cout << "GUI error; workspace tree could not find uuid " << i << std::endl;
+        return;
+    }
+    ImGui::PushID(i);
     bool open {ImGui::TreeNode(obj->name.c_str())}; 
 
     if (ImGui::IsItemClicked()) {
@@ -164,6 +169,7 @@ void Window::gui_tree(int i, Scene& scene) {
         }
         ImGui::TreePop();
     }
+    ImGui::PopID();
 }
 
 void Window::draw_gui(Scene* scene) {
@@ -173,7 +179,6 @@ void Window::draw_gui(Scene* scene) {
     ImGui::DockSpaceOverViewport();
 
     ImGui::BeginMainMenuBar();
-
     if (ImGui::BeginMenu("File")) {
         if (ImGui::MenuItem("Save")) {
             GameObject* dev_cam {dev_scene->move_obj(dev_cam_id)};
@@ -210,6 +215,7 @@ void Window::draw_gui(Scene* scene) {
         }
     }
 
+
     ImGui::EndMainMenuBar();
 
     ImGui::Begin("Viewport", nullptr);
@@ -239,8 +245,14 @@ void Window::draw_gui(Scene* scene) {
 
     ImGui::Begin("Workspace", nullptr);
 
+
+    if (ImGui::Button("+", ImVec2{20.f, 20.f})) {
+        m_selected = scene->add_obj("New Object");
+    }
+    
+
     for (int i : scene->get_obj(0)->children()) {
-        gui_tree(i, *scene);
+        gui_tree(i, *scene); 
     } 
 
     ImGui::End();
@@ -248,12 +260,42 @@ void Window::draw_gui(Scene* scene) {
     ImGui::Begin("Editor", nullptr);
 
     GameObject* obj {scene->get_obj(m_selected)};
+
+    if (obj && ImGui::Button("Delete Object", ImVec2{100.f, 30.f})) {
+        scene->remove_obj(m_selected);
+        obj = nullptr; // even though object is deleted, obj doesn't point at 0
+        m_selected = -1;
+    }
+
     if (obj) {
-        ImGui::Text(obj->name.c_str());
+        ImGui::Separator();
+    
+        ImGui::InputText("Name", &(obj->name));
+
+        if (ImGui::BeginCombo("Parent", scene->get_obj(obj->parent())->name.c_str())) {
+            for (auto& pair : scene->objects()) {
+                if (pair.first == obj->uuid()) {
+                    continue;
+                }
+                if (ImGui::Selectable(pair.second->name.c_str(), pair.first == obj->parent())) {
+                    obj->parent(pair.first);
+                }
+            }
+            ImGui::EndCombo();
+        }
+
+        ImGui::Separator();
         for (auto& pair : obj->components()) {
+            ImGui::PushID(pair.first);
             Component* c {pair.second};
 
             if (ImGui::CollapsingHeader(c->get_name().c_str())) {
+                if (ImGui::Button("Delete Component", ImVec2{150.f, 30.f})) {
+                    obj->remove_component(pair.first);
+                    ImGui::PopID();
+                    break;
+                }
+                ImGui::Separator();
                 for (const Field& field : c->get_fields()) {
                     const char* name {field.name.c_str()};
                     void* loc {reinterpret_cast<char*>(c) + field.location};
@@ -307,7 +349,22 @@ void Window::draw_gui(Scene* scene) {
                     }
                 }
             }
+            ImGui::PopID();
             
+        }
+
+        ImGui::Separator();
+
+        if (ImGui::BeginCombo("##xx", "New Component", ImGuiComboFlags_NoArrowButton)) {
+            auto& registry {ComponentRegistry::instance().factories()};
+
+            for (auto& pair : registry) {
+                if (ImGui::Selectable(pair.first.c_str())) {
+                    ComponentRegistry::instance().create(obj, pair.first);
+                }
+            }
+
+            ImGui::EndCombo();
         }
     }
 
@@ -316,7 +373,6 @@ void Window::draw_gui(Scene* scene) {
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-
 }
 
 void Window::bind_framebuffer() const {
@@ -374,6 +430,11 @@ WindowState Window::update() {
 
     state.elapsed = glfwGetTime();
     state.delta = state.elapsed - t;
+
+    if (state.delta > 1.f/30) {
+        state.delta = 1.f/30;
+    }
+
     state.mouse_x = m_mouse_x;
     state.mouse_y = m_mouse_y; 
 
@@ -396,7 +457,6 @@ WindowState Window::update() {
     t = state.elapsed;
     
     last_state = state;
-
     switch(dev_state) {
     case DevState::Developing:
         dev_scene->get_obj(dev_cam_id)->update(state);
@@ -413,10 +473,14 @@ WindowState Window::update() {
     }
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
  
     bind_framebuffer();
+
     Scene::draw(); 
+
     unbind_framebuffer(); 
+
 
     switch(dev_state) {
     case DevState::Developing:
@@ -435,7 +499,6 @@ WindowState Window::update() {
     }
 
     glfwSwapBuffers(m_window);
-
     return state;
 }
 

@@ -64,7 +64,7 @@ class GameObject {
 public:
     std::string name {};
 
-    GameObject(int uuid, std::string name = "", int parent=0);
+    GameObject(int uuid, std::string name = "", int parent_id=0);
     ~GameObject();
 
     int uuid() const;
@@ -78,6 +78,8 @@ public:
     int parent();
     void parent(int p);
     void parent(int p, Scene* scene);
+
+    bool remove_component(size_t id);
 
     const std::unordered_map<size_t, Component*>& components();
     
@@ -142,6 +144,10 @@ public:
         }
 
         return it->second(owner);
+    }
+
+    const std::unordered_map<std::string, Factory>& factories() {
+        return m_factories;
     }
 
 private:

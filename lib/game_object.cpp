@@ -16,9 +16,9 @@ void Component::owner(GameObject* owner) {
 GameObject* Component::owner() const {
     return m_owner;
 }
-GameObject::GameObject(int uuid, std::string name, int parent) 
-: m_uuid{uuid}, name{name}, m_parent{parent} {
-
+GameObject::GameObject(int uuid, std::string name, int parent_id) 
+: m_uuid{uuid}, name{name}, m_parent{parent_id} {
+    parent(m_parent);
 }
 
 GameObject::~GameObject() {
@@ -33,6 +33,19 @@ bool GameObject::start() {
             return false;
         }
     }
+    return true;
+}
+
+bool GameObject::remove_component(size_t id) {
+    auto it {m_components.find(id)};
+    if (it == m_components.end()) {
+        return false;
+    }
+
+    Component* c {it->second};
+    m_components.erase(it);
+
+    delete c;
     return true;
 }
 
@@ -53,6 +66,10 @@ void GameObject::parent(int p) {
 }
 
 void GameObject::parent(int p, Scene* scene) {
+    if (!scene || p == m_uuid || p == -1 || m_parent == -1) {
+        return;
+    }
+
     GameObject* parent {scene->get_obj(p)};
     if (!parent || parent == this) {
         return;
@@ -94,7 +111,6 @@ void GameObject::update(WindowState& state) {
 #include <iostream>
 void GameObject::draw(glm::mat4 view, glm::mat4 proj, glm::mat4 current_space) { 
     MeshRenderer* model {get_component<MeshRenderer>()};
-
     if (model) {
         model->draw(view, proj, current_space);
     }

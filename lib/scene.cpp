@@ -6,7 +6,7 @@
 Scene* Scene::active_scene {};
 
 Scene::Scene() {
-    GameObject* workspace {new GameObject(0, "workspace")};
+    GameObject* workspace {new GameObject(-1, "workspace")};
     workspace->add_component<Transform>();
     m_objects[0] = workspace;
 }
@@ -30,6 +30,7 @@ Scene::Scene(const char* file) {
     m_objects[0] = workspace;
 
     deserialize(0, j); 
+
     set_camera(j["camera"]);
 
     for (auto& pair : m_objects) {
@@ -50,8 +51,13 @@ const std::unordered_map<int, GameObject*> Scene::objects() const {
 }
 
 int Scene::add_obj(std::string name, int parent, int uuid) {
+
     unsigned i {0};
-    if (uuid == -1 || m_objects[i]) {
+    if (uuid != -1 && get_obj(uuid)) {
+        std::cout << "Object with uuid " << uuid << "already exists" << std::endl;
+    } else if (uuid != -1) {
+        i = uuid;
+    } else if (uuid == -1 || m_objects[i]) {
         while (m_objects[i]) {
             ++i;
         }
@@ -88,6 +94,7 @@ void Scene::add_obj(GameObject* obj) {
         return;
     }
 
+    obj->parent(obj->parent());
     m_objects[obj->uuid()] = obj;
 }
 
@@ -122,8 +129,9 @@ bool Scene::remove_obj(int uuid) {
     std::vector<int>& children {m_objects[0]->children()};
     children.erase(std::find(children.begin(), children.end(), uuid));
 
-    delete obj;
+
     m_objects.erase(it);
+    delete obj;
 
     return true;
 }
@@ -133,9 +141,6 @@ void Scene::set_active(Scene* scene) {
 }
 
 Scene* Scene::get_active() {
-    if (!active_scene) {
-        std::cout << "No active scene set" << std::endl;
-    }
     return active_scene;
 }
 

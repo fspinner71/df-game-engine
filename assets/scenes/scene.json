@@ -1,5 +1,5 @@
 {
-    "camera": 8,
+    "camera": 9,
     "objects": {
         "1": {
             "components": {
@@ -32,7 +32,7 @@
             "name": "terrain",
             "objects": {}
         },
-        "2": {
+        "3": {
             "components": {
                 "Transform": {
                     "Position": [
@@ -55,7 +55,7 @@
             },
             "name": "wizard",
             "objects": {
-                "3": {
+                "4": {
                     "components": {
                         "Mesh Renderer": {
                             "Material": 0,
@@ -85,7 +85,7 @@
                 }
             }
         },
-        "4": {
+        "5": {
             "components": {
                 "Transform": {
                     "Position": [
@@ -108,7 +108,7 @@
             },
             "name": "skeleton",
             "objects": {
-                "5": {
+                "6": {
                     "components": {
                         "Mesh Renderer": {
                             "Material": 1,
@@ -138,7 +138,7 @@
                 }
             }
         },
-        "6": {
+        "7": {
             "components": {
                 "Capsule Collider": {
                     "Height": 0.675000011920929,
@@ -171,7 +171,7 @@
             },
             "name": "player",
             "objects": {
-                "7": {
+                "8": {
                     "components": {
                         "Mesh Renderer": {
                             "Material": 0,
@@ -201,7 +201,7 @@
                 }
             }
         },
-        "8": {
+        "9": {
             "components": {
                 "Camera": {
                     "FOV": 0.7853981852531433
@@ -209,7 +209,7 @@
                 "Third Person Camera": {
                     "Distance": 5.0,
                     "Sensitivity": 500.0,
-                    "Target": 6
+                    "Target": 7
                 },
                 "Transform": {
                     "Position": [

@@ -160,6 +160,8 @@ void AssetManager::process_node(aiNode* node, const aiScene* scene, std::vector<
             v.pos = {mesh->mVertices[j].x, mesh->mVertices[j].y, mesh->mVertices[j].z};
             v.normal = {mesh->mNormals[j].x, mesh->mNormals[j].y, mesh->mNormals[j].z};
 
+            v.normal = glm::normalize(v.normal);
+
             avg_pos += v.pos;
 
             if (mesh->mTextureCoords[0]) {

@@ -210,6 +210,7 @@ void Window::draw_gui(Scene* scene) {
         if (game_scene) {
             Scene::set_active(dev_scene);
             delete game_scene;
+            game_scene = nullptr;
             scene = dev_scene;
             dev_state = DevState::Developing;
         }
@@ -344,6 +345,9 @@ void Window::draw_gui(Scene* scene) {
                     case FieldType::MaterialID: 
                         ImGui::DragInt(name, (int*)loc);
                         break;
+                    case FieldType::Color3:
+                        ImGui::ColorPicker3(name, (float*)loc);
+                        break;
                     default:
                         break;
                     }
@@ -460,6 +464,15 @@ WindowState Window::update() {
     switch(dev_state) {
     case DevState::Developing:
         dev_scene->get_obj(dev_cam_id)->update(state);
+
+        for (auto& pair : dev_scene->objects()) {
+            Transform* trans {pair.second->get_component<Transform>()};
+            if (!trans) {
+                continue;
+            }
+
+            trans->update(state);
+        }
 
         break;
     case DevState::Paused:

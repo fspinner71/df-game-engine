@@ -24,7 +24,8 @@ enum FieldType {
     GameObjectID,
     MeshID,
     TextureID,
-    MaterialID 
+    MaterialID,
+    Color3
 };
 
 struct Field {
@@ -68,12 +69,11 @@ public:
     ~GameObject();
 
     int uuid() const;
-
     bool start();
 
     void physics_update(WindowState& state);
     void update(WindowState& state);
-    void draw(glm::mat4 view=glm::identity<glm::mat4>(), glm::mat4 proj=glm::identity<glm::mat4>(), glm::mat4 current_space=glm::identity<glm::mat4>());
+    void draw(glm::mat4 view=glm::identity<glm::mat4>(), glm::mat4 proj=glm::identity<glm::mat4>(), const std::vector<int>* point_lights = nullptr, const std::vector<int>* dir_lights = nullptr, const std::vector<int>* spot_lights = nullptr);
 
     int parent();
     void parent(int p);
@@ -165,5 +165,11 @@ struct ComponentRegistrar {
 
 #define REGISTER_COMPONENT(type, name) \
     static ComponentRegistrar<type> _registrar(name);
+
+#define REGISTER_COMPONENT1(type, name) \
+    static ComponentRegistrar<type> _registrar1(name);
+
+#define REGISTER_COMPONENT2(type, name) \
+    static ComponentRegistrar<type> _registrar2(name);
 
 #endif

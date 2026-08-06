@@ -3,10 +3,12 @@
 
 #include <fstream>
 
+#include <lights.h>
+
 Scene* Scene::active_scene {};
 
 Scene::Scene() {
-    GameObject* workspace {new GameObject(-1, "workspace")};
+    GameObject* workspace {new GameObject(0, "workspace")};
     workspace->add_component<Transform>();
     m_objects[0] = workspace;
 }
@@ -36,6 +38,10 @@ Scene::Scene(const char* file) {
     for (auto& pair : m_objects) {
         pair.second->parent(pair.second->parent(), this);
     }
+
+    point_lights.reserve(16);
+    dir_lights.reserve(16);
+    spot_lights.reserve(16);
 
     std::cout << "Loaded scene from " << file << std::endl;
 }
@@ -168,12 +174,8 @@ void Scene::update(WindowState& state) {
         std::cout << "No active scene on update" << std::endl;
         return;
     }
-    for (auto& pair : active_scene->m_objects) {
-        pair.second->update(state);
-    }
-    for (auto& pair : active_scene->m_objects) {
-        pair.second->physics_update(state);
-    }
+    active_scene->get_obj(0)->update(state); 
+    active_scene->get_obj(0)->physics_update(state); 
 
     for (auto it {active_scene->m_objects.begin()}; it != active_scene->m_objects.end(); ++it) {
         Collider* c1 {it->second->get_component<Collider>()};
@@ -217,6 +219,29 @@ void Scene::draw() {
         return;
     }
 
+
+    active_scene->point_lights.clear();
+    active_scene->dir_lights.clear();
+    active_scene->spot_lights.clear();
+
+    for (auto& pair : active_scene->m_objects) {
+        GameObject* obj {pair.second};
+
+        PointLight* point {obj->get_component<PointLight>()};
+        DirectionalLight* dir {obj->get_component<DirectionalLight>()};
+        SpotLight* spot {obj->get_component<SpotLight>()};
+
+        if (point) {
+            active_scene->point_lights.push_back(pair.first);
+        }
+        if (dir) {
+            active_scene->dir_lights.push_back(pair.first);
+        }
+        if (spot) {
+            active_scene->spot_lights.push_back(pair.first);
+        }
+    }
+
     Transform* trans {active_scene->m_objects[active_scene->m_camera]->get_component<Transform>()};
     Camera* cam {active_scene->m_objects[active_scene->m_camera]->get_component<Camera>()};
 
@@ -235,7 +260,7 @@ void Scene::draw() {
     glm::mat4 view {glm::lookAt(trans->pos, trans->pos + forward, up)};
     glm::mat4 proj {cam->get_projection()};
 
-    active_scene->m_objects[0]->draw(view, proj, active_scene->m_objects[0]->get_component<Transform>()->matrix());
+    active_scene->m_objects[0]->draw(view, proj, &(active_scene->point_lights), &(active_scene->dir_lights), &(active_scene->spot_lights));
 }
 
 void Scene::set_camera(int uuid) {
@@ -304,6 +329,7 @@ void Scene::serialize(GameObject* obj, json& j) {
             case FieldType::MeshID:     read_field<int>(loc, target);   break;
             case FieldType::TextureID:  read_field<int>(loc, target);   break;
             case FieldType::MaterialID: read_field<int>(loc, target);   break;
+            case FieldType::Color3: read_field<glm::vec3>(loc, target); break;
             }
         }
     }
@@ -347,6 +373,7 @@ void Scene::deserialize(int parent, const json& j) {
                 case FieldType::MeshID: write_field<int>(loc, field_data);  break;
                 case FieldType::TextureID:  write_field<int>(loc, field_data);  break;
                 case FieldType::MaterialID: write_field<int>(loc, field_data);  break;
+                case FieldType::Color3: write_field<glm::vec3>(loc, field_data);    break;
                 }
             }
         }

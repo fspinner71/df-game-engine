@@ -102,6 +102,24 @@ void Shader::set_uniform(const std::string& name, const glm::mat4& mat) {
     bind();
     glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(mat));
 }
+void Shader::set_uniform(const std::string& name, const glm::mat3& mat) {
+    GLint loc {get_uniform(name)};
+
+    if (loc == -1) {
+        return;
+    }
+    bind();
+    glUniformMatrix3fv(loc, 1, GL_FALSE, glm::value_ptr(mat));
+}
+void Shader::set_uniformf(const std::string& name, float a) {
+    GLint loc {get_uniform(name)};
+    
+    if (loc == -1) {
+        return;
+    }
+    bind();
+    glUniform1f(loc, a);
+}
 void Shader::set_uniform(const std::string& name, int i) {
     GLint loc {get_uniform(name)};
     
@@ -110,4 +128,14 @@ void Shader::set_uniform(const std::string& name, int i) {
     }
     bind();
     glUniform1i(loc, i);
+}
+
+void Shader::set_uniform(const std::string& name, const glm::vec3& vec) {
+    GLint loc {get_uniform(name)};
+    
+    if (loc == -1) {
+        return;
+    }
+    bind();
+    glUniform3f(loc, vec.x, vec.y, vec.z);
 }

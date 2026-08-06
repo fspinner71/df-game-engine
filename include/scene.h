@@ -47,6 +47,10 @@ public:
 private:
     int m_camera {};
 
+    std::vector<int> point_lights {};
+    std::vector<int> dir_lights {};
+    std::vector<int> spot_lights {};
+
     std::unordered_map<int, GameObject*> m_objects {};
 
     static Scene* active_scene;

@@ -14,9 +14,10 @@ public:
 
     virtual void update(WindowState& state) override;
 
-    glm::mat4 matrix();
+    const glm::mat4& matrix();
 
     glm::vec3 transform_point(const glm::vec3& p);
+    const glm::mat4& world_matrix();
 
     glm::vec3 pos {};
     glm::quat rot {};
@@ -31,6 +32,9 @@ public:
         Field{"Rotation", FieldType::Quat, Field::offset_of(&Transform::rot)},
         Field{"Scale", FieldType::Vec3, Field::offset_of(&Transform::scale)}
     };
+private:
+    glm::mat4 m_world_mat {};
+    glm::mat4 m_local_mat {};
 };
 
 #endif

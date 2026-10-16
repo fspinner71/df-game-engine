@@ -14,7 +14,7 @@ public:
     MeshRenderer(const MeshRenderer& other);
     MeshRenderer() = default;
 
-    void draw(glm::mat4 view, glm::mat4 proj, const std::vector<int>* point_lights = nullptr,  const std::vector<int>* dir_lights = nullptr, const std::vector<int>* spot_lights = nullptr);
+    void draw();
 
     int mesh {};
     int material {};

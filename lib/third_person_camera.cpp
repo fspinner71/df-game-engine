@@ -19,7 +19,6 @@ bool ThirdPersonCameraController::start() {
 
 
 void ThirdPersonCameraController::update(WindowState& state) {
-
     if (state.mouse_just_pressed[GLFW_MOUSE_BUTTON_LEFT]) {
         m_locked = true;
         Window::get_main()->mouse(false);
@@ -30,7 +29,7 @@ void ThirdPersonCameraController::update(WindowState& state) {
 
     glm::vec3 target_pos {0.f, 0.f, 0.f};
 
-    GameObject* target_obj {Scene::get_active()->get_obj(target)};
+    GameObject* target_obj {owner()->scene()->get_obj(target)};
 
     if (target_obj) {
         Transform* target_trans {target_obj->get_component<Transform>()};
@@ -51,6 +50,7 @@ void ThirdPersonCameraController::update(WindowState& state) {
         m_yaw = std::fmod(m_yaw - sensitivity * (float)(state.mouse_dx/1000000), glm::two_pi<float>());
         m_pitch = glm::clamp(m_pitch + sensitivity * (float)(state.mouse_dy/1000000), -glm::half_pi<float>() + 0.1f, glm::half_pi<float>() - 0.1f);
     }
+
      
     m_trans->pos = glm::vec3{distance * sin(m_yaw) * cos(m_pitch), distance * sin(m_pitch), distance * cos(m_yaw) * cos(m_pitch)} + target_pos;
  

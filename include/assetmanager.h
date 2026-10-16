@@ -4,6 +4,8 @@
 #include <string>
 #include <unordered_map>
 
+
+#include <shader.h>
 #include <texture.h>
 #include <mesh.h>
 #include <material.h>
@@ -12,66 +14,60 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 
-struct IDMaterial {
-    int shader_id {-1};
-    int diffuse_id {-1};
-    int normal_id {-1};
-    int roughness_id {-1};
-    int metallic_id {-1};
-};
-
 class AssetManager {
 public:
-    AssetManager() = default;
+    AssetManager();
     ~AssetManager();
 
-    int add_mesh(Mesh* mesh, std::string name);
-    int add_texture(Texture* tex, std::string name);
+    int add_mesh(Mesh* mesh, const std::string& name, int id);
+    int add_texture(Texture* tex, const std::string& name, int id);
 
-    int add_mesh(const char* path, std::string name);
-    int add_texture(const char* path, std::string name);
-    int add_material(IDMaterial mat, std::string name);
-    int add_shader(const char* vertex_path, const char* fragment_path, std::string name);
+    int add_mesh(const std::string& path, const std::string& name, int id);
+    int add_texture(const std::string& path, const std::string& name, int id);
+    int add_material(int diffuse_id, int normal_id, int roughness_id, int metallic_id, const std::string& name, int id);
 
-    Mesh* get_mesh(std::string name);
-    Texture* get_texture(std::string name);
-    Shader* get_shader(std::string name);
-    Material* get_material(std::string name);
+    Mesh* get_mesh(const std::string& name);
+    Texture* get_texture(const std::string& name);
+    Material* get_material(const std::string& name);
 
     Mesh* get_mesh(int i);
     Texture* get_texture(int i);
-    Shader* get_shader(int i);
     Material* get_material(int i);
 
     const std::unordered_map<std::string, int> mesh_ids() const;
     const std::unordered_map<std::string, int> texture_ids() const;
-    const std::unordered_map<std::string, int> shader_ids() const;
     const std::unordered_map<std::string, int> material_ids() const;
 
-    int get_mesh_id(std::string name);
-    int get_texture_id(std::string name);
-    int get_shader_id(std::string name);
-    int get_material_id(std::string name);
+    const std::string& get_mesh_path(int i) const;
+    const std::string& get_texture_path(int i) const;
 
-    static AssetManager* get_active();
-    static void set_active(AssetManager* active);
+    int get_mesh_id(const std::string& name);
+    int get_texture_id(const std::string& name);
+    int get_material_id(const std::string& name);
+
+    Shader& get_shader_3d();
+
 
 private:
 
-    static AssetManager* m_active;
+    Shader m_shader_3d;
 
-    std::vector<Mesh*> get_meshes(const char* path);
+    std::vector<Mesh*> get_meshes(const std::string& path);
     void process_node(aiNode* node, const aiScene* scene, std::vector<Mesh*>& meshes);
 
     std::unordered_map<std::string, int> m_texture_ids {};
     std::unordered_map<std::string, int> m_mesh_ids {};
-    std::unordered_map<std::string, int> m_shader_ids {};
     std::unordered_map<std::string, int> m_material_ids {};
 
-    std::vector<Texture*> m_textures {};
-    std::vector<Mesh*> m_meshes {};
-    std::vector<Shader*> m_shaders {};
-    std::vector<Material*> m_materials {};
+    std::unordered_map<int, Texture*> m_textures {};
+    std::unordered_map<int, Mesh*> m_meshes {};
+    std::unordered_map<int, Material*> m_materials {};
+
+    std::unordered_map<int, std::string> m_mesh_paths {};
+    std::unordered_map<int, std::string> m_texture_paths {};
+    
+    //std::unordered_map<int, std::pair<std::string, Texture*>> m_textures {};
+    
 };
 
 #endif

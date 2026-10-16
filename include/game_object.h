@@ -65,7 +65,7 @@ class GameObject {
 public:
     std::string name {};
 
-    GameObject(int uuid, std::string name = "", int parent_id=0);
+    GameObject(int uuid, Scene* scene, std::string name = "", int parent_id=0);
     ~GameObject();
 
     int uuid() const;
@@ -73,11 +73,13 @@ public:
 
     void physics_update(WindowState& state);
     void update(WindowState& state);
-    void draw(glm::mat4 view=glm::identity<glm::mat4>(), glm::mat4 proj=glm::identity<glm::mat4>(), const std::vector<int>* point_lights = nullptr, const std::vector<int>* dir_lights = nullptr, const std::vector<int>* spot_lights = nullptr);
+    void draw();
 
     int parent();
     void parent(int p);
     void parent(int p, Scene* scene);
+
+    Scene* scene();
 
     bool remove_component(size_t id);
 
@@ -117,6 +119,7 @@ public:
 
 private:
     int m_uuid {};
+    Scene* m_scene;
 
     std::unordered_map<size_t, Component*> m_components {};
 

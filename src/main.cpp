@@ -40,28 +40,6 @@ int main() {
         return -1;
     }
 
-    AssetManager asset_manager {};
-    AssetManager::set_active(&asset_manager);
-
-    Shader shader {"assets/shaders/default.vert", "assets/shaders/default.frag"}; 
-
-    int shader_id {asset_manager.add_shader("assets/shaders/default.vert", "assets/shaders/default.frag", "default")};
-
-    int wiz_mesh_id {asset_manager.add_mesh("assets/models/wizard.fbx", "wizard")};
-    int skel_mesh_id {asset_manager.add_mesh("assets/models/skeleton.fbx", "skeleton")};
-    
-    int wiz_tex_id {asset_manager.add_texture("assets/textures/wizard.png", "wizard")};
-    int skel_tex_id {asset_manager.add_texture("assets/textures/skeleton_diffuse.png", "skeleton")};
-
-    int terrain_mesh_id {asset_manager.add_mesh("assets/models/terrain.fbx", "terrain")};
-    int terrain_tex_id {asset_manager.add_texture("assets/textures/castle.png", "terrain")};
-
-    int plr_mesh_id {asset_manager.add_mesh(Mesh::capsule(0.675f, 0.25f), "player")};
-
-    int wiz_mat_id {asset_manager.add_material(IDMaterial{shader_id, wiz_tex_id}, "wizard")};
-    int skel_mat_id {asset_manager.add_material(IDMaterial{shader_id, skel_tex_id}, "skeleton")};
-    int terrain_mat_id {asset_manager.add_material(IDMaterial{shader_id, terrain_tex_id}, "terrain")};
-
     window.load_scene("assets/scenes/scene.json");
 
     while (!window.should_close()) {

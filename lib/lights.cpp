@@ -1,12 +1,16 @@
 #include <lights.h>
 #include <transform.h>
 
+#include <assetmanager.h>
+#include <scene.h>
+
 
 REGISTER_COMPONENT(PointLight, PointLight::name)
 REGISTER_COMPONENT1(DirectionalLight, DirectionalLight::name)
 REGISTER_COMPONENT2(SpotLight, SpotLight::name)
 
-void PointLight::bind(Shader& shader, int i) {
+void PointLight::bind(int i) {
+    Shader& shader {owner()->scene()->get_shader_3d()};
     glm::vec3 pos {};
 
     Transform* trans {owner()->get_component<Transform>()};
@@ -27,7 +31,9 @@ void PointLight::bind(Shader& shader, int i) {
     shader.set_uniform(uniform_name + ".position", pos);
 }
 
-void DirectionalLight::bind(Shader& shader, int i) {
+void DirectionalLight::bind(int i) {
+
+    Shader& shader {owner()->scene()->get_shader_3d()};
     std::string uniform_name {"dir_lights["};
     uniform_name += (char)('0' + i);
     uniform_name += ']';
@@ -38,7 +44,9 @@ void DirectionalLight::bind(Shader& shader, int i) {
     shader.set_uniform(uniform_name + ".direction", direction);
 }
 
-void SpotLight::bind(Shader& shader, int i) {
+void SpotLight::bind(int i) {
+
+    Shader& shader {owner()->scene()->get_shader_3d()};
     glm::vec3 pos {};
     glm::vec3 dir {0.f, -1.f, 0.f};
 

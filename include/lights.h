@@ -8,7 +8,7 @@ public:
     glm::vec3 color {};
     float brightness {};
 
-    virtual void bind(Shader& shader, int i) = 0;
+    virtual void bind(int i) = 0;
 };
 
 class PointLight : public Light {
@@ -18,7 +18,7 @@ public:
     float linear {};
     float quadratic {};
 
-    void bind(Shader& shader, int i) override;
+    void bind(int i) override;
 
     std::span<const Field> get_fields() const override {return fields;}
     const std::string& get_name() const override {return name;} 
@@ -38,7 +38,7 @@ public:
 
     glm::vec3 direction {};
 
-    void bind(Shader& shader, int i) override;
+    void bind(int i) override;
 
     std::span<const Field> get_fields() const override {return fields;}
     const std::string& get_name() const override {return name;} 
@@ -57,7 +57,7 @@ public:
     float inner_angle {};
     float outer_angle {};
 
-    void bind(Shader& shader, int i) override;
+    void bind(int i) override;
     
     std::span<const Field> get_fields() const override {return fields;}
     const std::string& get_name() const override {return name;} 

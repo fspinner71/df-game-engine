@@ -32,7 +32,6 @@ private:
 
     Transform* m_trans {};
 
-private:
     bool m_locked {};
 };
 

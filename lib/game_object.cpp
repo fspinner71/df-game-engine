@@ -16,8 +16,8 @@ void Component::owner(GameObject* owner) {
 GameObject* Component::owner() const {
     return m_owner;
 }
-GameObject::GameObject(int uuid, std::string name, int parent_id) 
-: m_uuid{uuid}, name{name}, m_parent{parent_id} {
+GameObject::GameObject(int uuid, Scene* scene, std::string name, int parent_id) 
+: m_uuid{uuid}, m_scene{scene}, name{name}, m_parent{parent_id} {
     parent(m_parent);
 }
 
@@ -62,7 +62,11 @@ int GameObject::uuid() const {
 }
 
 void GameObject::parent(int p) {
-   parent(p, Scene::get_active()); 
+   parent(p, m_scene); 
+}
+
+Scene* GameObject::scene() {
+    return m_scene;
 }
 
 void GameObject::parent(int p, Scene* scene) {
@@ -93,24 +97,21 @@ const std::unordered_map<size_t, Component*>& GameObject::components() {
 }
 
 void GameObject::physics_update(WindowState& state) {
-    Scene* scene {Scene::get_active()};
     for (auto& component : m_components) {
         component.second->physics_update(state);
     }
     for (int i : m_children) {
-        scene->get_obj(i)->physics_update(state);
+        m_scene->get_obj(i)->physics_update(state);
     }
 }
 
 void GameObject::update(WindowState& state) {
-    Scene* scene {Scene::get_active()};
     for (auto& component : m_components) {
-
         component.second->update(state);
     }
 
     for (int i : m_children) {
-        scene->get_obj(i)->update(state);
+        m_scene->get_obj(i)->update(state);
     }
 }
 
@@ -118,13 +119,13 @@ void GameObject::update(WindowState& state) {
 #include <camera.h>
 #include <mesh_renderer.h>
 #include <iostream>
-void GameObject::draw(glm::mat4 view, glm::mat4 proj, const std::vector<int>* point_lights, const std::vector<int>* dir_lights, const std::vector<int>* spot_lights) { 
+void GameObject::draw() { 
 
     Transform* trans {get_component<Transform>()};
     MeshRenderer* model {get_component<MeshRenderer>()};
 
     if (model && trans) {
-        model->draw(view, proj, point_lights, dir_lights, spot_lights);
+        model->draw();
     }
 
     if (m_children.size() == 0 || !trans) {
@@ -137,6 +138,6 @@ void GameObject::draw(glm::mat4 view, glm::mat4 proj, const std::vector<int>* po
             continue;
         }
 
-        c->draw(view, proj, point_lights, dir_lights, spot_lights);
+        c->draw();
     }
 }

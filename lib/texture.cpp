@@ -5,9 +5,9 @@
 #include <stb/stb_image.h>
 
 
-Texture::Texture(const char* path) {
+Texture::Texture(const std::string& path) {
     int w {}, h {}, clr_channels {};
-    unsigned char* data {stbi_load(path, &w, &h, &clr_channels, 0)};
+    unsigned char* data {stbi_load(path.c_str(), &w, &h, &clr_channels, 0)};
 
     if (!data) {
         std::cout << "Could not load texture data at " << path << std::endl;

@@ -1,5 +1,42 @@
 {
     "camera": 9,
+    "materials": {
+        "0": {
+            "diffuse_id": 0,
+            "metallic_id": -1,
+            "name": "wizard",
+            "normal_id": -1,
+            "roughness_id": -1
+        },
+        "1": {
+            "diffuse_id": 1,
+            "metallic_id": -1,
+            "name": "skeleton",
+            "normal_id": -1,
+            "roughness_id": -1
+        },
+        "2": {
+            "diffuse_id": 2,
+            "metallic_id": -1,
+            "name": "terrain",
+            "normal_id": -1,
+            "roughness_id": -1
+        }
+    },
+    "meshes": {
+        "0": {
+            "name": "wizard",
+            "path": "assets/models/wizard.fbx"
+        },
+        "1": {
+            "name": "skeleton",
+            "path": "assets/models/skeleton.fbx"
+        },
+        "2": {
+            "name": "terrain",
+            "path": "assets/models/terrain.fbx"
+        }
+    },
     "objects": {
         "1": {
             "components": {
@@ -64,7 +101,7 @@
                     ]
                 }
             },
-            "name": "PinkLight",
+            "name": "pink light",
             "objects": {}
         },
         "11": {
@@ -99,7 +136,7 @@
                     ]
                 }
             },
-            "name": "BlueLight",
+            "name": "blue light",
             "objects": {}
         },
         "12": {
@@ -111,8 +148,8 @@
                         1.0,
                         1.0
                     ],
-                    "Inner Angle": 0.20000000298023224,
-                    "Outer Angle": 0.30000001192092896
+                    "Inner Angle": 0.30000001192092896,
+                    "Outer Angle": 0.5
                 },
                 "Transform": {
                     "Position": [
@@ -133,7 +170,7 @@
                     ]
                 }
             },
-            "name": "New Object",
+            "name": "spot light",
             "objects": {}
         },
         "3": {
@@ -336,6 +373,20 @@
             },
             "name": "camera",
             "objects": {}
+        }
+    },
+    "textures": {
+        "0": {
+            "name": "wizard",
+            "path": "assets/textures/wizard.png"
+        },
+        "1": {
+            "name": "skeleton",
+            "path": "assets/textures/skeleton_diffuse.png"
+        },
+        "2": {
+            "name": "terrain",
+            "path": "assets/textures/castle.png"
         }
     }
 }

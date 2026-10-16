@@ -3,6 +3,7 @@
 #include <assetmanager.h>
 
 #include <transform.h>
+#include <scene.h>
 
 REGISTER_COMPONENT(MeshCollider, MeshCollider::name)
 
@@ -12,7 +13,7 @@ bool MeshCollider::start() {
         return false;
     }
 
-    Mesh* mesh_obj {AssetManager::get_active()->get_mesh(mesh)};
+    Mesh* mesh_obj {owner()->scene()->get_mesh(mesh)};
 
     if (!mesh_obj) {
         return false;
@@ -50,7 +51,7 @@ const std::vector<Triangle>& MeshCollider::triangles() const {
 }
 
 void MeshCollider::update(WindowState& state) {
-     Mesh* mesh_obj {AssetManager::get_active()->get_mesh(mesh)};
+     Mesh* mesh_obj {owner()->scene()->get_mesh(mesh)};
 
     if (!mesh_obj) {
         return;

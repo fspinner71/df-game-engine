@@ -132,9 +132,23 @@ void Window::load_scene(const std::string& path) {
     if (dev_scene) {
         delete dev_scene;
     }
-
     dev_scene = new Scene(path.c_str());
     scene_path = path;
+
+//    int wiz_mesh_id {dev_scene->add_mesh("assets/models/wizard.fbx", "wizard", 0)};
+//    int skel_mesh_id {dev_scene->add_mesh("assets/models/skeleton.fbx", "skeleton", 1)};
+//    
+//    int wiz_tex_id {dev_scene->add_texture("assets/textures/wizard.png", "wizard",0)};
+//    int skel_tex_id {dev_scene->add_texture("assets/textures/skeleton_diffuse.png", "skeleton",1)};
+//
+//    int terrain_mesh_id {dev_scene->add_mesh("assets/models/terrain.fbx", "terrain",2)};
+//    int terrain_tex_id {dev_scene->add_texture("assets/textures/castle.png", "terrain",2)};
+//
+//    int plr_mesh_id {dev_scene->add_mesh(Mesh::capsule(0.675f, 0.25f), "player",3)};
+//
+//    int wiz_mat_id {dev_scene->add_material(wiz_tex_id, -1, -1, -1, "wizard",0)};
+//    int skel_mat_id {dev_scene->add_material(skel_tex_id, -1, -1, -1, "skeleton",1)};
+//    int terrain_mat_id {dev_scene->add_material(terrain_tex_id, -1, -1, -1, "terrain",2)};
 
     dev_cam_id = dev_scene->add_obj("dev camera");
     game_cam_id = dev_scene->get_camera();
@@ -144,10 +158,13 @@ void Window::load_scene(const std::string& path) {
     cam->add_component<Camera>()->fov = {glm::half_pi<float>()};
     cam->add_component<DevCameraController>();
 
-    Scene::set_active(dev_scene);
-    Scene::start();
-        
     dev_scene->set_camera(dev_cam_id);
+
+    Scene::set_active(dev_scene);
+    if (!dev_scene->start()) {
+        std::cout << "Scene failed to start!" << std::endl;
+        return;
+    }        
 }
 
 void Window::gui_tree(int i, Scene& scene) {
@@ -195,10 +212,15 @@ void Window::draw_gui(Scene* scene) {
 
     if ((dev_state == DevState::Developing) && ImGui::MenuItem("Start")) {
         game_scene = new Scene(scene_path.c_str());
-        Scene::set_active(game_scene);
-        Scene::start();
-        scene = game_scene;
-        dev_state = DevState::Playing;
+        if (!game_scene->start()) {
+            std::cout << "Scene failed to start!" << std::endl;
+            delete game_scene;
+            game_scene = nullptr;
+        } else {
+            Scene::set_active(game_scene);
+            scene = game_scene;
+            dev_state = DevState::Playing;
+        }
     }
     if ((dev_state == DevState::Playing) && ImGui::MenuItem("Pause")) {
         dev_state = DevState::Paused;
@@ -490,7 +512,7 @@ WindowState Window::update() {
  
     bind_framebuffer();
 
-    Scene::draw(); 
+    Scene::static_draw(); 
 
     unbind_framebuffer(); 
 

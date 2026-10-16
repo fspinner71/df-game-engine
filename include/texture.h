@@ -4,9 +4,11 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
+#include <string>
+
 class Texture {
 public:
-    Texture(const char* path);
+    Texture(const std::string& path);
     ~Texture();
     Texture(const Texture& other) = delete;
     Texture& operator=(const Texture& other) = delete;

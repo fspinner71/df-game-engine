@@ -65,6 +65,11 @@ private:
 
     std::unordered_map<int, std::string> m_mesh_paths {};
     std::unordered_map<int, std::string> m_texture_paths {};
+
+    static std::unordered_map<std::string, int> m_mesh_path_freq;
+    static std::unordered_map<std::string, int> m_texture_path_freq;
+    static std::unordered_map<std::string, Mesh*> m_path_mesh;
+    static std::unordered_map<std::string, Texture*> m_path_texture;
     
     //std::unordered_map<int, std::pair<std::string, Texture*>> m_textures {};
     

@@ -2,6 +2,10 @@
 
 #include <iostream>
 
+std::unordered_map<std::string, int> AssetManager::m_mesh_path_freq {};
+std::unordered_map<std::string, int> AssetManager::m_texture_path_freq {};
+std::unordered_map<std::string, Mesh*> AssetManager::m_path_mesh {};
+std::unordered_map<std::string, Texture*> AssetManager::m_path_texture {};
 
 AssetManager::AssetManager()
 : m_shader_3d("assets/shaders/default.vert", "assets/shaders/default.frag") {
@@ -10,10 +14,21 @@ AssetManager::AssetManager()
 
 AssetManager::~AssetManager() {
     for (auto& pair : m_textures) {
-        delete pair.second;
+        if (m_texture_paths.contains(pair.first)) {
+            if (--m_texture_path_freq[m_texture_paths[pair.first]] == 0) {
+                delete pair.second;
+                m_path_texture.erase(m_texture_paths[pair.first]);
+            }
+        }
     }
     for (auto& pair : m_meshes) {
-        delete pair.second;
+        if (m_mesh_paths.contains(pair.first)) {
+            if (--m_mesh_path_freq[m_mesh_paths[pair.first]] == 0) {
+                delete pair.second;
+                m_path_mesh.erase(m_mesh_paths[pair.first]);
+            }
+        }
+
     }
     for (auto& pair : m_materials) {
         delete pair.second;
@@ -57,24 +72,26 @@ int AssetManager::add_mesh(Mesh* mesh, const std::string& name, int id) {
 }
 
 int AssetManager::add_mesh(const std::string& path, const std::string& name, int id) {
-    std::vector<Mesh*> meshes {get_meshes(path)};
-
-    if (meshes.size() == 0) {
-        return -1;
-    }
-
     if (m_mesh_ids.contains(name)) {
         std::cout << "Mesh " << name << "already exists" << std::endl;
-        for (Mesh* m : meshes) {
-            delete m;
-        }
+
         return -1;
     }
     if (m_meshes.contains(id)) {
         std::cout << "Mesh ID " << name << " already exists" << std::endl;
-        for (Mesh* m : meshes) {
-            delete m;
-        }
+
+        return -1;
+    }
+    if (m_path_mesh.contains(path)) {
+        m_mesh_path_freq[path]++;
+        m_mesh_ids[name] = id;
+        m_meshes[id] = m_path_mesh[path];
+        m_mesh_paths[id] = path;
+        return id;
+    }
+    std::vector<Mesh*> meshes {get_meshes(path)};
+
+    if (meshes.size() == 0) {
         return -1;
     }
 
@@ -82,6 +99,8 @@ int AssetManager::add_mesh(const std::string& path, const std::string& name, int
     m_meshes[id] = meshes[0];
 
     m_mesh_paths[id] = path;
+    m_mesh_path_freq[path]++;
+    m_path_mesh[path] = meshes[0];
 
     for (int i {1}; i < meshes.size(); ++i) {
         delete meshes[i];
@@ -114,10 +133,20 @@ int AssetManager::add_texture(const std::string& path, const std::string& name, 
         return -1;
     }
 
+    if (m_path_texture.contains(path)) {
+        m_texture_path_freq[path]++;
+        m_texture_ids[name] = id;
+        m_textures[id] = m_path_texture[path];
+        m_texture_paths[id] = path;
+        return id;
+    }
+
     m_texture_ids[name] = id;
     m_textures[id] = new Texture(path);
 
     m_texture_paths[id] = path;
+    m_texture_path_freq[path]++;
+    m_path_texture[path] = m_textures[id];
 
     return id;
 }
